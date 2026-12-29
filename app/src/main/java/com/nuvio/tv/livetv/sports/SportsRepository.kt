@@ -1188,6 +1188,7 @@ class SportsRepository @Inject constructor(
             }.getOrDefault(emptySet())
             // A league fetched meanwhile (a league page opened at once, see focusLeague) is newer than its saved copy.
             withContext(Dispatchers.IO) { runCatching { leagueData.update { readSavedScores(first) + it } } }
+            withContext(Dispatchers.IO) { runCatching { loadSpreads() } }
             // Which leagues have a table (a small file): read now so league pages know at once whether to offer one.
             withContext(Dispatchers.IO) { runCatching { loadTableSupport() } }
             withContext(Dispatchers.IO) {
@@ -1674,6 +1675,7 @@ class SportsRepository @Inject constructor(
                 if (line != lastFailLine) { lastFailLine = line; LiveTvLoadReport.add(line) }
             } else if (lastScoreFailureAt.isEmpty()) lastFailLine = null
             saveCompactSeen()
+            saveSpreads()
             rebuildLiveScores()
             // How long a bigger round took and how much of it could be skipped (for the Start-Up Report).
             val took = System.currentTimeMillis() - roundStart
@@ -1936,6 +1938,7 @@ class SportsRepository @Inject constructor(
             }
         }
         saveCompactSeen()
+        saveSpreads()
     }
 
     // ------------------------------------------------------------------ ready-made score files (nuvio-data)
@@ -1979,6 +1982,37 @@ class SportsRepository @Inject constructor(
             compactSeen.forEach { (k, v) -> o.put(k, v) }
             File(dir, "compact_seen.json").writeText(o.toString())
         }
+    }
+
+    private val spreadsFile: File get() = File(dir, "spreads.json")
+    @Volatile private var spreadsSaved: Map<String, SportsSpreads.Line>? = null
+
+    /** Games on screen without their line (only asked for with Point Spread on, see [SportsSpreads.want]). */
+    private val spreadLookup = SportsSpreadLookup(
+        scope,
+        still = { withContext(Dispatchers.Main) { com.nuvio.tv.RemoteMotion.awaitIdle() } },
+        learned = { saveSpreads() },
+    ) { game ->
+        val league = SportsCatalog.league(game.leagueId)
+        val id = game.espnId
+        if (league == null || id == null) null else feeds.gameOdds(league, id)?.let { SportsSpreads.readOdds(it, game) }
+    }
+
+    init {
+        scope.launch { SportsSpreads.wanted.collect { spreadLookup.want(it) } }
+    }
+
+    /** The spreads outlive a restart, so a game's line from before its start is still there during it. */
+    @Synchronized
+    private fun saveSpreads() {
+        val lines = SportsSpreads.lines.value
+        if (lines === spreadsSaved) return
+        spreadsSaved = lines
+        sportsCatching { spreadsFile.writeText(SportsSpreads.encode(lines)) }
+    }
+
+    private fun loadSpreads() {
+        if (spreadsFile.exists()) SportsSpreads.load(spreadsFile.readText(), System.currentTimeMillis())
     }
 
     private fun loadCompactSeen() {
@@ -4044,7 +4078,26 @@ class SportsRepository @Inject constructor(
     fun switchesFor(ev: SportsEvent): Boolean =
         follows.value.reminders.firstOrNull { it.eventId == ev.id }?.autoSwitch ?: settings.value.autoSwitch
 
-    fun dropReminder(eventId: String) = updateFollows { f -> f.copy(reminders = f.reminders.filterNot { it.eventId == eventId }) }
+    /** A reminder that was shown is done, on every profile that had it. */
+    fun dropReminder(eventId: String) {
+        updateFollows { f -> f.copy(reminders = f.reminders.filterNot { it.eventId == eventId }) }
+        scope.launch {
+            prefs.editOthersSportsMine { raw ->
+                val theirs = SportsFollows.fromJson(raw)
+                if (theirs.reminders.none { it.eventId == eventId }) null
+                else theirs.copy(reminders = theirs.reminders.filterNot { it.eventId == eventId }).toJson()
+            }
+        }
+    }
+
+    private var othersRead: Pair<List<String>, List<SportsReminder>> = emptyList<String>() to emptyList()
+
+    /** Game reminders set on the other profiles. */
+    suspend fun othersReminders(): List<SportsReminder> {
+        val raw = prefs.othersSportsMine()
+        if (raw != othersRead.first) othersRead = raw to raw.flatMap { SportsFollows.fromJson(it).reminders }.distinctBy { it.eventId }
+        return othersRead.second
+    }
 
     /** Score alerts for just this game (its scores and the final result), without following its teams. */
     fun toggleGameAlerts(ev: SportsEvent) = updateFollows { f ->

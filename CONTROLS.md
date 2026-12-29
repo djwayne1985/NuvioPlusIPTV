@@ -47,7 +47,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **Stop** | Stop the preview |
 | **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
-| **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
+| **Back** | Back to "now" (the times too, if they are on earlier hours) → the group list → the side menu · from a search, back to your group |
 | **Manage visibility** (channels or groups) | **OK** shows or hides · **◀** hide all and **▶** show all (each asks first; **Cancel** is highlighted) · **Back** saves and keeps the highlight where you were |
 | **Assign EPG** | **OK** on a guide channel assigns it (the panel stays open) · **▶** in the list jumps up to **Search** and the other buttons · **▼** goes to the guide tabs, then back to the row you were on · **Back** closes |
 | **Manage visibility / Pick favorites** (Modern side lists) | **OK** ticks or unticks · **◀** none · **▶** all · **Back** saves (Save at the top saves too) |
@@ -76,7 +76,7 @@ Live TV opens on the **Guide** (Settings › Live TV & extras › Home & menu �
 
 | Button | Guide tab |
 |---|---|
-| **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel and the guide returns to its normal start, dropping the earlier hours that holding ◀ loaded (another day: back to today first) |
+| **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel and the guide returns to its normal start, dropping the earlier hours that holding ◀ loaded (another day: back to today first). The times always return to the current half hour, also when the show on now is highlighted but ◀ took the times back to its beginning |
 | **OK** on the show that's on now, while a past show plays in the preview | Goes to live on that channel |
 | **Change channel from the names list** on (Settings › Live TV & extras › Watching) | **▲ / ▼** move between channel names · **▶** goes to the show on now · **◀** (tap) or **Back** from the shows goes back to the name · **OK** on a name plays the channel · Hold **OK** on a name: channel options |
 | **◀** (tap) on the show that's on now (on any channel), on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in. A tap never goes back into earlier shows |
@@ -428,13 +428,14 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 |---|---|
 | **OK** (bar hidden) | Shows the play bar, highlight on Play / Pause (or skips the SponsorBlock part the card is asking about) |
 | **Left / Right** (bar hidden) | Jumps back 10 seconds / forward 30 seconds; presses in a row add up (+30, +60…), shown on a tag at the right. Held: one jump every quarter second |
-| **Up** (bar hidden) or **Menu** | Shows the play bar |
-| **Down** (bar hidden) or **Info** | Opens Details & comments |
+| **Up** or **Down** (bar hidden), or **Menu** | Shows the play bar, with the tops of the next videos peeking out under it |
+| **Info** | Opens Details & comments (everything about the video in one side panel) |
 | **Left / Right** on the bar | Move between the buttons |
-| **OK** on a button | Play / Pause, **Go live** (while behind live), back 10 s / forward 30 s, next video, live chat on/off, chat appearance, captions, audio, download, quality, speed, loop, details & comments |
+| **OK** on a button | Left: the channel's picture (opens the channel), description, subscribe. Middle: back 10 s, previous video, Play / Pause, next video, forward 30 s. Right: **Go live** (while behind live), like, dislike, comments (live: live chat on/off), save to playlist, download, captions, settings |
+| **OK** on the **gear** | A side menu: quality, playback speed, audio, chapters, loop, not interested, hide this channel (live: chat appearance and comments too). Picking something closes it; **Back** in a list opened from it goes back to it |
 | **OK** on **Download** | A side menu with the qualities and their sizes (OK on one adds it to Downloads) and **Save to** (with your other downloads, or a folder of their own). Shows **Downloaded** once the video is saved |
 | **Up** from the buttons | Selects the seek line (live streams too, when they can be gone back in: its right end is live) |
-| **Down** from the buttons | **Up next and suggestions**: **Left / Right** picks a video, **OK** plays it, **Up** or **Back** goes back to the buttons |
+| **Down** from the buttons | Opens the row of videos peeking out below, **Up next and suggestions**: **Left / Right** picks a video, **OK** plays it, **Up** or **Back** goes back to the buttons |
 | **Left / Right** on the seek line | Moves the marker 10 s a press; held, 30 s and then 1 min at a time. A picture of that spot shows above it |
 | **OK** on the seek line | Jumps to the marker |
 | **Down** on the seek line | Back to the buttons without jumping |

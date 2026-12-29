@@ -121,7 +121,8 @@ val apkAbis = providers.gradleProperty("nuvio.apkAbis").orNull?.let {
         else -> error("nuvio.apkAbis must be 'arm' or 'all'")
     }
 }
-val useDebugReleaseSigning = env("CI_USE_DEBUG_SIGNING").equals("true", ignoreCase = true)
+val prCi = providers.gradleProperty("prCi").orNull.toBoolean()
+val useDebugReleaseSigning = prCi || env("CI_USE_DEBUG_SIGNING").equals("true", ignoreCase = true)
 val useLocalFfmpegDecoder = truthy(
     providers.gradleProperty("useLocalFfmpegDecoder").orNull
         ?: env("USE_LOCAL_FFMPEG_DECODER")
@@ -151,8 +152,8 @@ android {
             .get()
         minSdk = 24
         targetSdk = 36
-        versionCode = 1089
-        versionName = "1.2.0-beta.10"
+        versionCode = 1090
+        versionName = "1.2.0-beta.11"
         // Faster Rewind Anytime start (picture first, rewind history saved alongside): on in every
         // build; -PfastTsRewind=false turns it off.
         buildConfigField("boolean", "FAST_TS_REWIND",
@@ -257,7 +258,7 @@ android {
         debug {
             buildConfigField("boolean", "FAST_TS_REWIND",
                 (providers.gradleProperty("fastTsRewind").orNull?.toBoolean() ?: true).toString())
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (prCi) "debug" else "release")
             isDebuggable = parseBooleanProperty(providers.gradleProperty("debuggable").orNull)
             isMinifyEnabled = false
 
@@ -338,7 +339,7 @@ android {
         abi {
             // Live TV fork: test builds are one APK for every device (no per-processor copies),
             // which is all a test needs and builds quicker.
-            isEnable = apkAbis == null && !buildingAppBundle &&
+            isEnable = apkAbis == null && !buildingAppBundle && !prCi &&
                 (findProperty("livetvTestBuild") as String?)?.toBoolean() != true
             reset()
             // Live TV fork: TV boxes are all ARM. The x86 copies (for PC emulators) only made
@@ -399,6 +400,13 @@ android {
                 "lib/*/libswscale.so",
                 "lib/*/libswresample.so"
             )
+        }
+    }
+
+    if (prCi) {
+        lint {
+            baseline = file("lint-baseline.xml")
+            ignoreWarnings = true
         }
     }
 
@@ -633,6 +641,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.profileinstaller)
     implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.palette:palette:1.0.0")
     implementation(composeBom)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
@@ -805,6 +814,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("io.mockk:mockk:1.13.12")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.3.2")
+    testRuntimeOnly("org.json:json:20250517")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

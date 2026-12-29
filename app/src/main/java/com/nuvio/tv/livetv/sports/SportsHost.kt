@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.rememberSpread
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -136,7 +137,10 @@ fun SportsHost(navController: NavController) {
             val now = System.currentTimeMillis()
             val lead = s.remindMinutes.coerceAtLeast(0) * 60_000L
             val events = repo.events.value
-            val manual = f.reminders.mapNotNull { r -> events.firstOrNull { it.id == r.eventId } }
+            // Whichever profile set it: another one can be in use by the time the game starts.
+            val others = runCatching { repo.othersReminders() }.getOrDefault(emptyList()).filter { r -> f.reminders.none { it.eventId == r.eventId } }
+            val reminders = f.reminders + others
+            val manual = reminders.mapNotNull { r -> events.firstOrNull { it.id == r.eventId } }
             val auto = if (s.remindMyTeams) events.filter { ev ->
                 ev.state == GameState.PRE && ev.hasTime && ev.source != EventSource.GUIDE &&
                     (ev.leagueId in f.leagues || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) } ||
@@ -146,7 +150,7 @@ fun SportsHost(navController: NavController) {
                 ev.id !in shown && ev.hasTime && now >= ev.startMs - lead - 30_000 && SportsSwitches.stillOn(ev, now)
             } ?: run {
                 // A reminder whose game isn't in today's feed any more: still remind at its time.
-                f.reminders.firstOrNull { r -> r.eventId !in shown && events.none { it.id == r.eventId } && now >= r.startMs - lead && now < r.startMs + 10 * 60_000L }
+                reminders.firstOrNull { r -> r.eventId !in shown && events.none { it.id == r.eventId } && now >= r.startMs - lead && now < r.startMs + 10 * 60_000L }
                     ?.let { r ->
                         SportsEvent(r.eventId, SportsMatcher.OTHER_ID, r.startMs, true, GameState.PRE, r.title, null, null, null, null)
                     }
@@ -155,7 +159,8 @@ fun SportsHost(navController: NavController) {
                 shown += next.id
                 // Switches by itself (this game's choice, or the setting) to a channel we're sure of.
                 val best = repo.bestChannel(next.id, requireSure = true)
-                if (best != null && repo.switchesFor(next)) armed = SportsSwitches.add(armed, next to best)
+                // Never for another profile's reminder: that one only says so.
+                if (best != null && repo.switchesFor(next) && (others.none { it.eventId == next.id } || auto.any { it.id == next.id })) armed = SportsSwitches.add(armed, next to best)
                 val mins = ((next.startMs - now) / 60_000L).toInt()
                 due = next to when {
                     mins <= 0 -> context.getString(R.string.home_hero_starting)
@@ -330,7 +335,7 @@ private fun ScoringAlertCard(a: SportsAlert) {
 
 /**
  * The score on Live TV's info bar, when the channel is showing a game we're sure about:
- * "CHI 24 – 17 DET · 3rd · 4:12". Nothing when Sports is off or scores are hidden.
+ * "CHI 24 – 17 DET · 3rd · 4:12", with the point spread when that is on. Nothing when Sports is off or scores are hidden.
  */
 @Composable
 fun SportsScoreTag(channelKey: String?) {
@@ -363,6 +368,11 @@ fun SportsScoreTag(channelKey: String?) {
             if (i == 0) Box(Modifier.width(1.dp).height(14.dp).background(SportsLook.Divider))
         }
         displayStatus(context, ev)?.let { LiveText(it, color = Color.White, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp)) }
+        // Point Spread: the line, and whether the favourite is covering it right now.
+        rememberSpread(ev, settings)?.let {
+            Box(Modifier.width(1.dp).height(14.dp).background(SportsLook.Divider))
+            LiveText(it.short, color = it.color, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
+        }
     }
 }
 
@@ -404,7 +414,7 @@ fun SportsCornerCard(channelKey: String?, use24h: Boolean, modifier: Modifier = 
                 EventBand(ev, league, league.sport, Modifier.fillMaxSize())
             }
         }
-        StatusColumn(ev, playing = false, now = now, use24h = use24h, hideScores = settings.hideScores, modifier = Modifier.width(112.dp))
+        StatusColumn(ev, playing = false, now = now, use24h = use24h, hideScores = settings.hideScores, modifier = Modifier.width(112.dp), spread = rememberSpread(ev, settings))
     }
 }
 

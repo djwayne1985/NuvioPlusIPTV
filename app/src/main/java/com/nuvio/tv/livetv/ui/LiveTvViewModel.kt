@@ -173,8 +173,9 @@ class LiveTvViewModel @Inject constructor(
     /** Nuvio's side-menu appearance (Layout settings), so Live TV panels can match it. */
     val menuStyle: StateFlow<LiveMenuStyle> = combine(
         layoutPrefs.modernSidebarEnabled,
-        layoutPrefs.modernSidebarBlurEnabled
-    ) { modern, blur ->
+        layoutPrefs.modernSidebarGlass
+    ) { modern, glass ->
+        val blur = glass != com.nuvio.tv.domain.model.SidebarGlass.NONE
         when {
             !modern -> LiveMenuStyle.CLASSIC
             blur && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S -> LiveMenuStyle.MODERN_BLUR
@@ -185,7 +186,7 @@ class LiveTvViewModel @Inject constructor(
     /** True once the side-menu look has really been read (until then [menuStyle] is only a placeholder). */
     val menuStyleLoaded: StateFlow<Boolean> = combine(
         layoutPrefs.modernSidebarEnabled,
-        layoutPrefs.modernSidebarBlurEnabled
+        layoutPrefs.modernSidebarGlass
     ) { _, _ -> true }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
 
@@ -777,7 +778,8 @@ class LiveTvViewModel @Inject constructor(
 
     /**
      * The bar's backup button: [ch] first, then every other copy of it (see [ChannelFamilies]):
-     * its own country first. Hidden channels and groups are included; locked groups are not.
+     * its own country first. Hidden channels and groups are included; locked groups and
+     * playlists this profile doesn't show are not.
      * Empty when there are no others.
      */
     fun backupsFor(ch: LiveChannel): List<LiveChannel> {
@@ -817,9 +819,9 @@ class LiveTvViewModel @Inject constructor(
         return guideFilters.value.matchesLanguage(ch.name, ch.group, ch.guideLanguage)
     }
 
-    /** Backup lists: false for channels in a locked group (as in [backupsFor]). */
+    /** Backup lists: false for channels in a locked group or a playlist this profile doesn't show (as in [backupsFor]). */
     fun canOfferAsBackup(ch: LiveChannel): Boolean =
-        !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, settings.value, userState.value.lockedGroups)
+        !userState.value.hidesPlaylistOf(ch) && !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, settings.value, userState.value.lockedGroups)
 
     internal val automaticStationChecks = sportsRepository.settings.map { it.autoCheckChannels }.distinctUntilChanged()
 

@@ -277,6 +277,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_sports_pinned_scoreboards, R.string.iptv_sports_pinned_scoreboards_hint)
         row(R.string.iptv_sports_goal_popups, R.string.iptv_sports_goal_popups_hint)
         row(R.string.choice_name_simple_cards, R.string.iptv_sports_plain_rows_hint, was = R.string.iptv_sports_plain_rows)
+        row(R.string.iptv_sports_spread, R.string.iptv_sports_spread_hint)
         row(R.string.iptv_sports_video_window, R.string.iptv_sports_video_window_hint)
         row(R.string.iptv_sports_only_my_channels, R.string.iptv_sports_only_my_channels_hint)
         row(R.string.iptv_sports_best_channel_first, R.string.iptv_sports_best_channel_first_hint)
@@ -433,6 +434,7 @@ internal fun settingsSearchCatalogue(
     }
     if (!essentialMode) layout(LayoutSection.HOME_LAYOUT) {
             row(R.string.layout_fullscreen_hero_backdrop, R.string.layout_fullscreen_hero_backdrop_sub)
+            row(R.string.layout_background_mode, R.string.layout_background_mode_sub)
             row(R.string.layout_classic_focus_gradient, R.string.layout_classic_focus_gradient_sub)
             row(R.string.layout_show_hero, R.string.layout_show_hero_sub)
     }
@@ -462,6 +464,7 @@ internal fun settingsSearchCatalogue(
             row(R.string.layout_always_show_landscape_clearlogo, R.string.layout_always_show_landscape_clearlogo_sub)
     }
     if (!essentialMode) layout(LayoutSection.DETAIL_PAGE) {
+            row(R.string.layout_background_mode, R.string.layout_background_mode_sub)
             row(R.string.layout_episode_options_overlay, R.string.layout_episode_options_overlay_sub)
             row(R.string.random_episode_title, R.string.layout_random_episode_sub)
             row(R.string.layout_season_posters, R.string.layout_season_posters_sub)

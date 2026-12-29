@@ -697,6 +697,7 @@
     <string name="sharing_f_live_sports_videowindow">Video window</string>
     <string name="sharing_f_live_sports_plaingamerows">Plain game rows</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Jump between cards</string>
+    <string name="sharing_f_live_sports_showspread">@string/iptv_sports_spread</string>
     <string name="sharing_f_profile_layout_settings_modern_poster_labels_enabled">Poster titles (Modern layout)</string>
     <string name="sharing_f_profile_debrid_settings_debrid_format_server_results">Format media server results</string>
     <string name="sharing_f_global_device_player_zero_dovi_level5">Ignore Dolby Vision Level 5</string>
@@ -726,4 +727,7 @@
     <string name="sharing_f_live_search_start_ondemand">Search tab from On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Everything includes movies &amp; shows</string>
     <string name="account_applies_to">Applies to</string>
+    <string name="sharing_f_profile_layout_settings_modern_sidebar_glass">@string/layout_modern_sidebar_blur</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">Home background mode (Modern layout)</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">Detail page background mode</string>
 </resources>

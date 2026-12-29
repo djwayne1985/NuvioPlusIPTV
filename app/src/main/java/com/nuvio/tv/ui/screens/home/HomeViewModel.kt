@@ -470,8 +470,9 @@ class HomeViewModel @Inject constructor(
         // them in again without waiting for Continue Watching's next update.
         viewModelScope.launch {
             com.nuvio.tv.livetv.calendar.CalendarHomeFeed.version.collect {
+                val sortMode = layoutPreferenceDataStore.continueWatchingSortMode.first()
                 _uiState.update { st ->
-                    val (main, up) = com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(st.continueWatchingItems, st.upcomingItems)
+                    val (main, up) = com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(st.continueWatchingItems, st.upcomingItems, mode = sortMode)
                     if (main == st.continueWatchingItems && up == st.upcomingItems) st
                     else st.copy(continueWatchingItems = main, upcomingItems = up)
                 }
@@ -834,12 +835,13 @@ class HomeViewModel @Inject constructor(
         val audioUrl = trailerPreviewAudioUrlsState[itemId]
         val youtubeKey = trailerPreviewYoutubeKeys[itemId]
         if (backgroundTrailerController.beginTransfer(itemId, videoUrl, audioUrl, youtubeKey)) return
-        trailerPlayerPool.beginHandoff(
+        val handedOff = trailerPlayerPool.beginHandoff(
             itemId = itemId,
             videoUrl = videoUrl,
             audioUrl = audioUrl,
             youtubeKey = youtubeKey
         )
+        if (handedOff) trailerPlayerPool.peekHandoff(itemId)?.let(backgroundTrailerController::beginCardTransfer)
     }
 
     fun requestTrailerPreview(
