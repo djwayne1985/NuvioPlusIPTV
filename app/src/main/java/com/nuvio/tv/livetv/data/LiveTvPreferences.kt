@@ -400,7 +400,7 @@ class LiveTvPreferences @Inject internal constructor(
         Keys.calendarInMenu, Keys.sideMenuLine, Keys.sideMenuFit,
         Keys.videosEnabled, Keys.musicEnabled, Keys.musicWhileBrowsing, Keys.musicBackgroundPlay
     )
-    // A newly created profile must opt in, even if the first profile uses these pages.
+    // Each profile starts with these pages enabled, independently of the first profile.
     private val optInPages = setOf(Keys.videosEnabled, Keys.musicEnabled)
     private val menuStringKeys: List<Preferences.Key<String>> = listOf(
         Keys.sideMenuOrder, Keys.openOn, Keys.sideMenuHidden
@@ -796,7 +796,7 @@ class LiveTvPreferences @Inject internal constructor(
         menuBoolKeys.forEach { k ->
             val value = p[my(k, id, g)]
             if (value != null) mut()[k] = value
-            else if (k in optInPages && p[k] == true) mut()[k] = false
+            else if (k in optInPages) mut()[k] = true
         }
         menuStringKeys.forEach { k -> p[my(k, id, g)]?.let { mut()[k] = it } }
         return m ?: p
