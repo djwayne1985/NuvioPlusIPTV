@@ -77,26 +77,23 @@ class LiveTvMenuProfilePreferencesTest {
     }
 
     @Test
-    fun `new profiles do not inherit opt in media pages but deliberate copies carry them`() = runTest {
+    fun `new profiles enable media pages independently and deliberate copies carry choices`() = runTest {
         val defaults = preferences.currentSettings()
-        assertFalse(defaults.musicEnabled)
-        assertFalse(defaults.videosEnabled)
+        assertTrue(defaults.musicEnabled)
+        assertTrue(defaults.videosEnabled)
         assertTrue(defaults.musicWhileBrowsing)
-        preferences.updateSettings { it.copy(musicEnabled = true, videosEnabled = true, musicWhileBrowsing = false) }
+        preferences.updateSettings { it.copy(musicEnabled = false, videosEnabled = false, musicWhileBrowsing = false) }
         activeProfile.value = 2
-        assertFalse(preferences.currentSettings().videosEnabled)
-        assertFalse(preferences.currentSettings().musicEnabled)
-        preferences.updateSettings { it.copy(musicEnabled = true) }
+        assertTrue(preferences.currentSettings().videosEnabled)
         assertTrue(preferences.currentSettings().musicEnabled)
-        assertFalse(preferences.currentSettings().videosEnabled)
         preferences.copyProfileChoices(sourceId = 1, targetId = 2)
         val copied = preferences.currentSettings()
-        assertTrue(copied.videosEnabled)
-        assertTrue(copied.musicEnabled)
+        assertFalse(copied.videosEnabled)
+        assertFalse(copied.musicEnabled)
         assertFalse(copied.musicWhileBrowsing)
         activeProfile.value = 3
-        assertFalse(preferences.currentSettings().musicEnabled)
-        assertFalse(preferences.currentSettings().videosEnabled)
+        assertTrue(preferences.currentSettings().musicEnabled)
+        assertTrue(preferences.currentSettings().videosEnabled)
     }
 
     @Test

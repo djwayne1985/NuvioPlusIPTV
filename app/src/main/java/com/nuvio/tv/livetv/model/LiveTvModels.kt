@@ -692,8 +692,8 @@ data class LiveTvSettings(
     /** Calendar in the side menu even before any show's bell is rung. */
     val calendarInMenu: Boolean = false,
     /** Side menu: the thin line above the first Live TV page. */
-    val videosEnabled: Boolean = false,
-    val musicEnabled: Boolean = false,
+    val videosEnabled: Boolean = true,
+    val musicEnabled: Boolean = true,
     val musicWhileBrowsing: Boolean = true,
     /** Music keeps playing after you leave the app for the TV home screen. */
     val musicBackgroundPlay: Boolean = false,

@@ -148,7 +148,7 @@ object YouTubeSettings {
         return MediaSharing.preferences(context.applicationContext, MediaSharing.NUTUBE, key, profile)
     }
 
-    fun sponsorBlockEnabled(context: Context) = prefs(context, KEY_SPONSORBLOCK).getBoolean(KEY_SPONSORBLOCK, false)
+    fun sponsorBlockEnabled(context: Context) = prefs(context, KEY_SPONSORBLOCK).getBoolean(KEY_SPONSORBLOCK, true)
 
     fun setSponsorBlockEnabled(context: Context, enabled: Boolean) {
         prefs(context, KEY_SPONSORBLOCK).edit().putBoolean(KEY_SPONSORBLOCK, enabled).apply()

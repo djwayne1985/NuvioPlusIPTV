@@ -114,6 +114,13 @@ fun truthy(value: String?): Boolean {
 }
 
 val buildingAppBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+val apkAbis = providers.gradleProperty("nuvio.apkAbis").orNull?.let {
+    when (it) {
+        "arm" -> listOf("arm64-v8a", "armeabi-v7a")
+        "all" -> listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+        else -> error("nuvio.apkAbis must be 'arm' or 'all'")
+    }
+}
 val useDebugReleaseSigning = env("CI_USE_DEBUG_SIGNING").equals("true", ignoreCase = true)
 val useLocalFfmpegDecoder = truthy(
     providers.gradleProperty("useLocalFfmpegDecoder").orNull
@@ -138,6 +145,7 @@ android {
 
     defaultConfig {
         applicationId = "com.nuvio.tv"
+        apkAbis?.let { ndk.abiFilters.addAll(it) }
         testInstrumentationRunner = providers.gradleProperty("nuvioTestInstrumentationRunner")
             .orElse("androidx.test.runner.AndroidJUnitRunner")
             .get()
@@ -203,7 +211,7 @@ android {
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
         // In-app updater (GitHub Releases)
-        buildConfigField("String", "GITHUB_OWNER", "\"homelessbrian\"")
+        buildConfigField("String", "GITHUB_OWNER", "\"djwayne1985\"")
         buildConfigField("String", "GITHUB_REPO", "\"NuvioPlusIPTV\"")
     }
 
@@ -274,8 +282,11 @@ android {
             buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
         }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            val minifyRelease = providers.gradleProperty("releaseMinifyEnabled")
+                .map(String::toBooleanStrict)
+                .getOrElse(true)
+            isMinifyEnabled = minifyRelease
+            isShrinkResources = minifyRelease
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -327,7 +338,7 @@ android {
         abi {
             // Live TV fork: test builds are one APK for every device (no per-processor copies),
             // which is all a test needs and builds quicker.
-            isEnable = !buildingAppBundle &&
+            isEnable = apkAbis == null && !buildingAppBundle &&
                 (findProperty("livetvTestBuild") as String?)?.toBoolean() != true
             reset()
             // Live TV fork: TV boxes are all ARM. The x86 copies (for PC emulators) only made

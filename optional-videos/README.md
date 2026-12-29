@@ -1,7 +1,8 @@
 # TV NuTube and Music
 
-The standard TV APK includes both sections. Each profile starts with both switches off.
-Enable either section in **Settings → Menu & Features**. The shared account engine
+The standard TV APK includes both sections. Each profile starts with both switches on.
+Change either section in **Settings → Menu & Features**. SponsorBlock is on by default
+in NuTube. The shared account engine
 opens when someone visits an enabled section.
 
 ## Building
@@ -23,6 +24,11 @@ checkout. Its revision is checked. Use a clean checkout.
 The TV app and the media features use the same application ID. Install a debug
 APK only on a test profile or emulator. A different signing key can prevent
 an in-place update.
+
+For a single APK, pass `-Pnuvio.apkAbis=arm` for both ARM architectures or
+`-Pnuvio.apkAbis=all` for ARM and x86. Updates use GitHub releases from
+`djwayne1985/NuvioPlusIPTV`; future APKs must use a higher version and the same
+signing key.
 
 ## Using the remote
 
